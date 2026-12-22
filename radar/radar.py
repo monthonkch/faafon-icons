@@ -167,7 +167,10 @@ def main():
         ov = Image.open(sys.argv[sys.argv.index('--overlay') + 1]).convert('RGBA'); utc = datetime(2026, 1, 1)
         frames = [(utc - timedelta(minutes=15 * (7 - i)), ov.transform(ov.size, Image.AFFINE, (1, 0, 6 * (7 - i), 0, 1, 0))) for i in range(8)]
     else:
-        fl = frame_list(); utc, f = fl[-1]
+        try:
+            fl = frame_list(); utc, f = fl[-1]
+        except Exception as ex:   # กรมอุตุฯ ปิดกั้น/ล่ม (เช่น 403 กับเครื่อง GitHub): ข้ามรอบนี้ ไม่ให้ workflow ล้ม (เดิมอีเมลแจ้งล้มทุก 15 นาที) · healthJob แจ้งผู้ดูแลทาง LINE วันละครั้งเมื่อภาพเก่าเกิน 60 นาที
+            print('WARN source', type(ex).__name__, ex); return 0
         prev = os.environ.get('PREV_UTC', '').strip()
         if prev == utc.strftime('%Y-%m-%d %H:%M'):
             print('unchanged', prev); return 0
